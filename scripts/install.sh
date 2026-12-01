@@ -197,7 +197,7 @@ for path in candidates:
     try:
         with open(path, "r", encoding="utf-8") as f:
             tok = json.load(f).get("access_token", "")
-        if isinstance(tok, str) and tok.startswith("xoxp-"):
+        if isinstance(tok, str) and (tok.startswith("xoxp-") or tok.startswith("xoxe.xoxp-")):
             sys.stdout.write(tok)
             sys.exit(0)
     except Exception:
@@ -205,14 +205,14 @@ for path in candidates:
 sys.exit(1)
 PY
       )" || {
-        echo "Error: could not find an xoxp- access_token in ~/.mcp-auth/mcp-remote-v1/." >&2
+        echo "Error: could not find an xoxp- or xoxe.xoxp- access_token in ~/.mcp-auth/mcp-remote-v1/." >&2
         exit 1
       }
     fi
 
     if [[ -z "$TOKEN" ]]; then
       if [[ -t 0 ]]; then
-        read -r -s -p "Enter your Slack User OAuth Token (xoxp-...): " TOKEN
+        read -r -s -p "Enter your Slack User OAuth Token (xoxp-... or xoxe.xoxp-...): " TOKEN
         echo ""
       else
         echo "Error: SLACK_MCP_TOKEN is not set and stdin is not interactive." >&2
@@ -225,13 +225,16 @@ PY
     TOKEN="${TOKEN#Bearer }"
     TOKEN="$(printf '%s' "$TOKEN" | tr -d '[:space:]')"
 
-    if [[ "$TOKEN" == xoxb-* ]]; then
-      echo "Error: you provided a Bot User OAuth Token (xoxb-). Slack's MCP server requires a User OAuth Token (xoxp-)." >&2
+    if [[ "$TOKEN" == xoxb-* || "$TOKEN" == xoxe.xoxb-* ]]; then
+      echo "Error: you provided a Bot User OAuth Token (xoxb-). Slack's MCP server requires a User OAuth Token (xoxp- or xoxe.xoxp-)." >&2
       exit 1
     fi
-    if [[ "$TOKEN" != xoxp-* ]]; then
-      echo "Error: token does not start with 'xoxp-'. Aborting so we don't write an invalid token." >&2
+    if [[ "$TOKEN" != xoxp-* && "$TOKEN" != xoxe.xoxp-* ]]; then
+      echo "Error: token does not start with 'xoxp-' or 'xoxe.xoxp-'. Aborting so we don't write an invalid token." >&2
       exit 1
+    fi
+    if [[ "$TOKEN" == xoxe.xoxp-* ]]; then
+      echo "Note: xoxe.xoxp- tokens expire after 12 hours. For automatic token refresh, use '--mode oauth' instead." >&2
     fi
 
     SLACK_TOKEN_INTERNAL="$TOKEN" MCP_URL_INTERNAL="$MCP_URL" python3 - <<'PY' | merge_mcp_config "$MCP_CONFIG_PATH"

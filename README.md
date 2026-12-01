@@ -48,28 +48,31 @@ This safely merges `mcpServers.slack` into `~/.gemini/config/mcp_config.json` (`
 
 ## Installing on SSH Remotes (Headless Linux)
 
-### Fastest: 1-Command Sync from Your Mac (No Node/`npx` Needed on Remote)
-Once you have authenticated locally via `--mode oauth`, your user token (`xoxp-...`) is cached in `~/.mcp-auth/mcp-remote-v1/`. Push direct HTTP Bearer auth + Slack's 9 skills to any SSH host in one command:
+> **Important:** Slack's MCP OAuth endpoint (`oauth.v2.user.access`) always issues **12-hour rotating `xoxe.xoxp-` user tokens + a `refresh_token`** (even when Token Rotation is off in your Slack App). Because of that, **`--mode oauth` via `mcp-remote`** is recommended on SSH remotes too so tokens refresh automatically forever.
+
+### Fastest: 1-Command Sync + SSH-Tunneled Auth from Your Mac
+Once you've configured Slack locally on your Mac, run:
 
 ```bash
 ./scripts/sync-to-remote.sh <ssh-host>
 ```
 
-- Uses Antigravity's native Streamable HTTP transport (`serverUrl: "https://mcp.slack.com/mcp"`) on the remote — **no Node.js, no `npx`, no browser, and no port `3334` conflicts**.
-- Streams credentials over `stdin` (never in remote process argv or git) and sets `chmod 600 ~/.gemini/config/mcp_config.json`.
+What it does automatically:
+1. Reads your Slack App `client_id` & `client_secret` from your local `~/.gemini/config/mcp_config.json` (never in git).
+2. Auto-detects `npx` on `<ssh-host>` and merges the `mcp-remote` config into `~/.gemini/config/mcp_config.json` (`chmod 600`).
+3. Installs Slack's 9 official skills on `<ssh-host>`.
+4. Opens a temporary `ssh -L 3334:localhost:3334 <ssh-host>` tunnel and pops Slack's **Allow** screen in your Mac browser so `<ssh-host>` gets its **own independent auto-refreshing OAuth token** in `~/.mcp-auth/mcp-remote-v1/`.
+
+Other sync modes if needed:
+- `--mode copy-auth` — copies your local `~/.mcp-auth` token cache with no browser click (note: sharing one refresh token across two machines can require re-auth after 12h when one rotates).
+- `--mode bearer` — pushes a direct HTTP Bearer header with zero Node/`npx` required on the remote (useful for quick sessions; `xoxe.xoxp-` tokens expire after 12h).
 
 ### Alternative: Clone Directly on the Remote
-If you already have your `xoxp-` user token:
-```bash
-git clone https://github.com/sravan953/antigravity-slack.git
-cd antigravity-slack
-./scripts/install.sh --mode bearer
-```
-
-If you prefer an independent OAuth flow on the remote (e.g., if Token Rotation is enabled on your Slack App), forward port `3334` over SSH:
+Forward port `3334` over SSH so your Mac browser can complete the one-time OAuth login:
 ```bash
 ssh -L 3334:localhost:3334 <ssh-host>
-# Then on the remote:
+git clone https://github.com/sravan953/antigravity-slack.git
+cd antigravity-slack
 ./scripts/install.sh --mode oauth
 ```
 

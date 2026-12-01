@@ -10,14 +10,15 @@ When the user clones this repository and asks you to install Slack for Antigravi
 
 ## Step 1: Decide the Install Mode
 
+Slack's MCP OAuth endpoint (`oauth.v2.user.access`) always issues **12-hour rotating `xoxe.xoxp-` user tokens with a `refresh_token`** (even when Token Rotation is off in Slack App settings). Because of that, **`--mode oauth` (`mcp-remote`)** is recommended on **both desktops and SSH remotes** so tokens auto-refresh indefinitely.
+
 1. **Check the environment:**
-   - **Headless Linux / SSH remote** (no local browser): prefer **`--mode bearer`** (direct Streamable HTTP to `https://mcp.slack.com/mcp` using an `xoxp-` user token — requires **no Node.js / `npx`** and avoids localhost port `3334` conflicts).
-     - If the user already completed OAuth on their local laptop/Mac, tell them the fastest path is running `./scripts/sync-to-remote.sh <this-ssh-host>` from their laptop.
-     - Otherwise, have them run `./scripts/install.sh --mode bearer` in a terminal on this host and enter their `xoxp-` token at the hidden prompt.
-   - **macOS / Linux Desktop** (local browser available, or first-time setup before an `xoxp-` token exists, or if Token Rotation is enabled on their Slack App): use **`--mode oauth`** (`mcp-remote` OAuth bridge on `http://localhost:3334/oauth/callback`).
+   - **SSH remote (pushed from a local Mac/laptop already configured with Slack):** The fastest path is running `./scripts/sync-to-remote.sh <ssh-host>` from the user's laptop — it writes the remote `mcp-remote` config, installs the 9 Slack skills, and opens a one-time `ssh -L 3334:localhost:3334` tunnel so the remote mints its own independent auto-refreshing OAuth token.
+   - **macOS / Linux Desktop (or SSH remote over `ssh -L 3334:localhost:3334 <host>`):** Use **`--mode oauth`** (`mcp-remote` OAuth bridge on `http://localhost:3334/oauth/callback`).
      - Verify `node` and `npx` are installed first.
      - Ensure the user has created their Slack App from `slack-app-manifest.json` at <https://api.slack.com/apps>, toggled **Agents & AI Apps → Model Context Protocol** ON (required or Slack returns `400 Bad Request`), and saved `http://localhost:3334/oauth/callback` under **OAuth & Permissions → Redirect URLs**.
      - Have the user run `./scripts/install.sh --mode oauth` in their terminal so their Client ID and Client Secret are written directly to `~/.gemini/config/mcp_config.json` (`chmod 600`) without appearing in chat.
+   - **No-Node fallback (`--mode bearer`):** Only use if Node.js/`npx` cannot be installed on the remote — accepts `xoxp-` or `xoxe.xoxp-`, but note that `xoxe.xoxp-` tokens expire after 12 hours.
 
 ## Step 2: Install Slack's Official Skills
 
