@@ -1,0 +1,9 @@
+.env
+.env.*
+*_tokens.json
+*code_verifier*
+*discovery_state*
+mcp_config.json
+.mcp-auth/
+.DS_Store
+*.bak

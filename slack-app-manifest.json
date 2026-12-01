@@ -1,0 +1,53 @@
+{
+  "display_information": {
+    "name": "Antigravity Slack MCP",
+    "description": "User-scoped Slack MCP access for Antigravity agents",
+    "background_color": "#2c2d30"
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "antigravity-mcp",
+      "always_online": false
+    }
+  },
+  "oauth_config": {
+    "redirect_urls": [
+      "http://localhost:3334/oauth/callback",
+      "https://antigravity.google/oauth-callback"
+    ],
+    "scopes": {
+      "bot": [
+        "users:read"
+      ],
+      "user": [
+        "search:read.public",
+        "search:read.private",
+        "search:read.im",
+        "search:read.mpim",
+        "search:read.files",
+        "search:read.users",
+        "channels:read",
+        "channels:history",
+        "groups:read",
+        "groups:history",
+        "im:read",
+        "im:history",
+        "mpim:read",
+        "mpim:history",
+        "chat:write",
+        "reactions:read",
+        "reactions:write",
+        "files:read",
+        "files:write",
+        "canvases:read",
+        "canvases:write",
+        "emoji:read",
+        "users:read",
+        "users:read.email"
+      ]
+    }
+  },
+  "settings": {
+    "org_deploy_enabled": false
+  }
+}
